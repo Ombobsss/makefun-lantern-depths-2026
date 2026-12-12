@@ -1,0 +1,342 @@
+/* Lantern Depths — HUD and card styling.
+   The world itself is drawn on canvas; everything here is the frame
+   around it: top statistics, the chart panel, toasts and cards.
+   Type is deliberately heavy and large so the run's numbers still
+   read when a screenshot is shrunk to a small thumbnail. */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: #05080f;
+  color: #f3e7cf;
+  font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+#stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  background: radial-gradient(120% 100% at 38% 42%, #12233c 0%, #070b14 62%, #04060c 100%);
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .65);
+}
+
+#world {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---------- top bar ---------- */
+
+#topbar {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 316px;
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+  pointer-events: none;
+}
+
+#brand, #stats, #mapbox, #legend, #toast {
+  background: rgba(7, 13, 24, .88);
+  border: 1px solid rgba(255, 201, 110, .38);
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .45);
+}
+
+#brand { padding: 9px 18px 10px; }
+#brand h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 27px;
+  letter-spacing: 2.5px;
+  color: #ffd98a;
+  white-space: nowrap;
+}
+#brand p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  color: #9fd8d2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+#stats {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 6px 10px;
+}
+.stat { text-align: center; min-width: 74px; }
+.stat strong {
+  display: block;
+  font-size: 28px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #fff6e0;
+  line-height: 1.05;
+}
+.stat span {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: #d8c69a;
+}
+/* Cells to the exit, with the compass arrow riding beside the
+   number: one panel instead of a separate compass box. */
+.gate-stat strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #ffd98a;
+}
+.gate-stat b { font-weight: 800; }
+#compass-arrow {
+  flex: none;
+  width: 0;
+  height: 0;
+  border-left: 18px solid #ffb03a;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  filter: drop-shadow(0 0 6px rgba(255, 176, 58, .85));
+  transform-origin: 40% 50%;
+}
+.flame-stat { min-width: 118px; }
+#flame-track {
+  height: 13px;
+  margin: 5px 4px 4px;
+  border-radius: 99px;
+  background: #1b2a3d;
+  border: 1px solid rgba(255, 201, 110, .45);
+  overflow: hidden;
+}
+#flame-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #ff7a1a, #ffb03a 55%, #ffe29a);
+  transition: width .18s linear;
+}
+
+/* ---------- side panel: chart, compass, legend ---------- */
+
+#sidepanel {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 284px;
+  display: grid;
+  gap: 12px;
+  pointer-events: none;
+}
+#mapbox { padding: 10px 14px 9px; text-align: center; }
+#mapbox h2 {
+  margin: 0 0 7px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2.6px;
+  color: #ffd98a;
+}
+#minimap {
+  width: 252px;
+  height: 188px;
+  border-radius: 8px;
+  background: #081120;
+}
+#chart-note {
+  margin: 7px 0 1px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #e8dcc0;
+}
+
+#legend { padding: 11px 16px 12px; }
+#legend p {
+  margin: 6px 0;
+  font-size: 15.5px;
+  font-weight: 650;
+  color: #e3ece9;
+}
+#legend p b { font-weight: 800; color: #fff3d6; }
+#keys {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 201, 110, .25);
+}
+#keys p { font-size: 14.5px; color: #cfd8d2; }
+kbd {
+  display: inline-block;
+  padding: 1px 7px 2px;
+  margin-right: 4px;
+  border-radius: 6px;
+  background: #ffd98a;
+  color: #2a1703;
+  font: 800 13.5px system-ui, sans-serif;
+}
+.gold { color: #ffc95e; font-weight: 800; }
+.dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 8px;
+  border-radius: 3px;
+  transform: rotate(45deg);
+  vertical-align: -1px;
+}
+.shard-dot { background: #ff9d2e; box-shadow: 0 0 8px #ff9d2e; }
+.wisp-dot { background: #d98cff; border-radius: 50%; box-shadow: 0 0 8px #d98cff; }
+.silt-dot { background: #8c7048; border-radius: 50%; transform: none; }
+
+/* ---------- toast ---------- */
+
+#toast {
+  /* The toast lives under the chart panel, in the quiet
+     corner of the screen, so it never covers the maze,
+     the gate or the keeper it is talking about. */
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  width: 284px;
+  transform: translateY(8px);
+  padding: 12px 16px;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  color: #ffe2a0;
+  opacity: 0;
+  transition: opacity .25s ease, transform .25s ease;
+  pointer-events: none;
+}
+#toast.show { opacity: 1; transform: translateY(0); }
+
+/* ---------- start and win cards ---------- */
+
+.overlay-card {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  transform: translate(-58%, -50%);
+  width: 560px;
+  padding: 34px 44px 30px;
+  text-align: center;
+  background: rgba(6, 11, 21, .94);
+  border: 1px solid rgba(255, 201, 110, .55);
+  border-radius: 22px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .7), 0 0 60px rgba(255, 157, 46, .12);
+}
+.overlay-card.hidden { display: none; }
+.eyebrow {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 3.4px;
+  color: #9fd8d2;
+}
+.overlay-card h2 {
+  margin: 0 0 14px;
+  font-family: Georgia, serif;
+  font-size: 42px;
+  letter-spacing: 2px;
+  line-height: 1.12;
+  color: #ffd98a;
+}
+.overlay-card p {
+  font-size: 17px;
+  line-height: 1.5;
+  color: #e6dcc4;
+}
+.overlay-card .small { font-size: 13.5px; color: #a9b8b2; }
+.overlay-card button {
+  margin-top: 14px;
+  padding: 14px 42px;
+  border: 0;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #ffd98a, #ff9d2e);
+  color: #2a1703;
+  font: inherit;
+  font-family: Georgia, serif;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  cursor: pointer;
+  box-shadow: 0 10px 34px rgba(255, 157, 46, .45);
+}
+.overlay-card button:hover { filter: brightness(1.07); }
+
+#win-stars {
+  font-size: 46px;
+  letter-spacing: 14px;
+  color: #ffc95e;
+  text-shadow: 0 0 22px rgba(255, 176, 58, .75);
+  margin: 2px 0 16px;
+}
+#win-stars .dim { color: #44536a; text-shadow: none; }
+#win-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+#win-stats div {
+  padding: 13px 4px 11px;
+  border: 1px solid rgba(159, 216, 210, .35);
+  border-radius: 14px;
+  background: rgba(16, 30, 48, .85);
+}
+#win-stats strong {
+  display: block;
+  font-size: 27px;
+  font-variant-numeric: tabular-nums;
+  color: #fff6e0;
+}
+#win-stats span {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #c9b98f;
+}
+
+/* The win card takes the side panel's lower half, so the
+   flooded maze and the open gate stay fully in view. */
+#winscreen {
+  left: auto;
+  right: 16px;
+  top: 290px;
+  bottom: 14px;
+  width: 284px;
+  transform: none;
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+#winscreen.hidden { display: none; }
+#winscreen .eyebrow { font-size: 12.5px; letter-spacing: 2px; margin-bottom: 4px; }
+#winscreen h2 { font-size: 36px; line-height: 1.02; margin: 0 0 4px; }
+#winscreen #win-stars { font-size: 44px; letter-spacing: 8px; margin: 0 0 6px; }
+#winscreen #win-stats { grid-template-columns: 1fr 1fr; gap: 8px; }
+#winscreen #win-stats div { padding: 7px 4px 6px; }
+#winscreen #win-stats strong { font-size: 26px; }
+#winscreen button { margin-top: 10px; padding: 11px 20px; font-size: 18px; }
+body[data-mode="won"] #legend,
+body[data-mode="won"] #toast { display: none; }

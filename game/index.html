@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern Depths — a lantern-lit maze</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="world" width="1280" height="720" aria-label="Lantern Depths maze"></canvas>
+
+  <header id="topbar">
+    <div id="brand">
+      <h1>LANTERN DEPTHS</h1>
+      <p id="depth-name">Depth I · The Sunken Garden</p>
+    </div>
+    <section id="stats" aria-label="Run statistics">
+      <div class="stat"><strong id="stat-time">0:00.0</strong><span>TIME</span></div>
+      <div class="stat"><strong id="stat-steps">0</strong><span>STEPS</span></div>
+      <div class="stat"><strong id="stat-shards">0 / 3</strong><span>EMBER SHARDS</span></div>
+      <div class="stat flame-stat">
+        <div id="flame-track"><div id="flame-fill"></div></div>
+        <span id="stat-flame">FLAME 100%</span>
+      </div>
+      <div class="stat gate-stat">
+        <strong><i id="compass-arrow" aria-hidden="true"></i><b id="stat-gate">—</b></strong>
+        <span>CELLS TO EXIT</span>
+      </div>
+    </section>
+  </header>
+
+  <aside id="sidepanel">
+    <section id="mapbox">
+      <h2>CHART OF THE DEEP</h2>
+      <canvas id="minimap" width="252" height="188" aria-label="Explored map"></canvas>
+      <p id="chart-note">0% charted · <span class="gold">● exit</span></p>
+    </section>
+    <section id="legend">
+      <p><i class="dot shard-dot"></i> <b>Ember shard</b> refills flame</p>
+      <p><i class="dot wisp-dot"></i> <b>Wisp</b> steals flame</p>
+      <p><i class="dot silt-dot"></i> <b>Silt</b> slows &amp; dims light</p>
+      <div id="keys">
+        <p><kbd>WASD</kbd> walk <kbd>Click</kbd> auto-walk</p>
+        <p><kbd>Space</kbd> flare: stun + chart</p>
+      </div>
+    </section>
+  </aside>
+
+  <div id="toast" role="status"></div>
+
+
+  <section id="startscreen" class="overlay-card">
+    <p class="eyebrow">A MAZE BY LANTERN LIGHT</p>
+    <h2>Carry the last flame<br>through the drowned garden.</h2>
+    <p>Your light shrinks as you walk. Ember shards feed it, wisps
+       steal it, and a lantern flare can chart the dark and stun
+       anything hunting you. Reach the golden gate.</p>
+    <button id="begin-button" type="button">Light the lantern</button>
+    <p class="small">Five depths, each larger and hungrier than the last.</p>
+  </section>
+
+  <section id="winscreen" class="overlay-card hidden">
+    <p class="eyebrow" id="win-eyebrow">DEPTH I CLEARED</p>
+    <h2>THE GATE OPENS</h2>
+    <div id="win-stars" aria-label="Stars earned">★★★</div>
+    <div id="win-stats">
+      <div><strong id="win-time">0:48.5</strong><span>TIME</span></div>
+      <div><strong id="win-steps">59</strong><span>STEPS</span></div>
+      <div><strong id="win-shards">3 / 3</strong><span>SHARDS</span></div>
+      <div><strong id="win-charted">68%</strong><span>CHARTED</span></div>
+    </div>
+    <button id="next-button" type="button">Descend deeper</button>
+  </section>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
